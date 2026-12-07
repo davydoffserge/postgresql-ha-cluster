@@ -4,13 +4,13 @@
 
 ## 1. Имена узлов
 
-pg1:
+cs1:
 sudo hostnamectl set-hostname cs1
 
-pg2:
+cs2:
 sudo hostnamectl set-hostname cs2
 
-pg3:
+cs3:
 sudo hostnamectl set-hostname cs3
 
 lb1:
