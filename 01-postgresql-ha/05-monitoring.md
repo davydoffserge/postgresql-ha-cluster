@@ -27,7 +27,7 @@ sudo apt install -y prometheus-postgres-exporter
 
 Создайте пользователя мониторинга в PostgreSQL:
 
-psql -h 127.0.0.1 -p 5432 -U postgres -d postgres <<'SQL'
+psql -h 127.0.0.1 -p 5432 -U postgres -d postgres <<'SQL'  
 `CREATE USER exporter WITH PASSWORD 'CHANGE_ME_EXPORTER_PASSWORD';
 GRANT pg_monitor TO exporter;
 SQL`
