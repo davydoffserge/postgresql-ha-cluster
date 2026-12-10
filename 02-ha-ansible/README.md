@@ -13,29 +13,29 @@
 | VIP | pg-vip | 192.168.1.100 |
 
 ## На всех пяти управляемых серверах необходимо произвести установку пакетов:
-apt install phython3 phython3-apt chrony
+```apt install phython3 phython3-apt chrony```
   
 
 # Проверка
 
 ## Связность со всеми узлами
-ansible pg_cluster -m ping
-ansible lb_cluster -m ping
+```ansible pg_cluster -m ping```
+```ansible lb_cluster -m ping```
 
 ## Проверка без применения изменений
-ansible-playbook site.yml --check --diff
+```ansible-playbook site.yml --check --diff```
 
 ## Развёртывание
-ansible-playbook site.yml
+```ansible-playbook site.yml```
 
 ## Статус Patroni
-patronictl -c /etc/patroni/patroni.yml list
+```patronictl -c /etc/patroni/patroni.yml list```
 
 ## VIP должен быть только на одном балансировщике
-ip addr show dev eth0 | grep 192.168.1.100
+```ip addr show dev eth0 | grep 192.168.1.100```
 
 ## Подключение через VIP
-psql "host=192.168.1.100 port=5000 user=postgres dbname=postgres"
+```psql "host=192.168.1.100 port=5000 user=postgres dbname=postgres"```
 
 ## Важные нюансы
 На lb1 и lb2 не устанавливайте PostgreSQL, Patroni или etcd: они предназначены только для HAProxy и Keepalived.
@@ -48,12 +48,12 @@ VIP должен быть свободен; Keepalived назначит его �
   
 ## Проверка синтаксиса и dry-run
 
-ansible-inventory --graph
+```ansible-inventory --graph```
 
-ansible all -m ping
+```ansible all -m ping```
 
-ansible-playbook site.yml --syntax-check
+```ansible-playbook site.yml --syntax-check```
 
-ansible-playbook site.yml --check --diff
+```ansible-playbook site.yml --check --diff```
 
-ansible-playbook site.yml
+```ansible-playbook site.yml```
