@@ -1,6 +1,6 @@
 # postgresql-ha-cluster
 
-![](./ha-cluster-image.jpg)
+![](./postgresql_ha_1.jpg)
 
 Потоки:
 
