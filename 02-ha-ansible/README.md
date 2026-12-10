@@ -46,7 +46,7 @@ VIP должен быть свободен; Keepalived назначит его �
 
 Каталог pg_data_dir перед первым запуском Patroni должен быть пустым, а стандартный postgresql@15-main запускать нельзя.
   
-Проверка синтаксиса и dry-run
+## Проверка синтаксиса и dry-run
 
 ansible-inventory --graph
 
@@ -55,6 +55,5 @@ ansible all -m ping
 ansible-playbook site.yml --syntax-check
 
 ansible-playbook site.yml --check --diff
-Скорее всего вдаст ошибку, поэтому сразу приступайте к развертыванию
 
 ansible-playbook site.yml
