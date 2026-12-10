@@ -1,0 +1,53 @@
+---
+- name: Установить etcd server и client
+  ansible.builtin.apt:
+    name:
+      - etcd-server
+      - etcd-client
+    state: present
+
+- name: Создать группу etcd
+  ansible.builtin.group:
+    name: etcd
+    state: present
+    system: true
+
+- name: Проверить наличие пользователя etcd
+  ansible.builtin.command: getent passwd etcd
+  register: etcd_user_check
+  changed_when: false
+  failed_when: false
+
+- name: Создать пользователя etcd, если он отсутствует
+  ansible.builtin.user:
+    name: etcd
+    group: etcd
+    shell: /usr/sbin/nologin
+    home: /var/lib/etcd
+    create_home: false
+    system: true
+    state: present
+  when: etcd_user_check.rc != 0
+
+- name: Создать каталог данных etcd
+  ansible.builtin.file:
+    path: /var/lib/etcd
+    state: directory
+    owner: etcd
+    group: etcd
+    mode: "0700"
+
+- name: Развернуть конфигурацию etcd
+  ansible.builtin.template:
+    src: etcd.conf.j2
+    dest: /etc/default/etcd
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart etcd
+
+- name: Включить и запустить etcd
+  ansible.builtin.systemd:
+    name: etcd
+    state: started
+    enabled: true

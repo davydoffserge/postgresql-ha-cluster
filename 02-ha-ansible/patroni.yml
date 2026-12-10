@@ -1,0 +1,6 @@
+---
+- name: Развернуть Patroni
+  hosts: pg_cluster
+  become: true
+  roles:
+    - patroni

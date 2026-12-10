@@ -1,0 +1,7 @@
+---
+- import_playbook: common.yml
+- import_playbook: etcd.yml
+- import_playbook: pg.yml
+- import_playbook: patroni.yml
+- import_playbook: haproxy.yml
+- import_playbook: keepalived.yml

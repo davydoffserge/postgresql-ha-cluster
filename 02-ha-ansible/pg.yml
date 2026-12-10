@@ -1,0 +1,6 @@
+---
+- name: Установить и подготовить PostgreSQL
+  hosts: pg_cluster
+  become: true
+  roles:
+    - postgresql

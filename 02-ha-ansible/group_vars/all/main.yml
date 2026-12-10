@@ -1,0 +1,48 @@
+---
+# Patroni
+patroni_cluster_name: pg-cluster
+patroni_namespace: /service
+patroni_restapi_port: 8008
+
+# Узлы Patroni / PostgreSQL / etcd
+cluster_nodes:
+  - name: cs1
+    ip: 192.168.1.33
+  - name: cs2
+    ip: 192.168.1.34
+  - name: cs3
+    ip: 192.168.1.35
+
+# Сеть кластера (для pg_hba)
+cluster_net: 192.168.1.0/24
+
+# etcd
+etcd_client_port: 2379
+etcd_peer_port: 2380
+
+# PostgreSQL
+pg_version: "15"
+pg_port: 5432
+pg_data_dir: /var/lib/postgresql/15/patroni
+pg_config_dir: /etc/postgresql/15/patroni
+pg_max_connections: 200
+pg_shared_buffers: "2GB"
+
+# Пароли — обязательно замените на свои
+pg_superuser_password: "CHANGE_ME_SUPERUSER_PASSWORD"
+pg_replication_password: "CHANGE_ME_REPLICATION_PASSWORD"
+
+# HAProxy
+haproxy_frontend_port: 5000
+pg_replica_port: 5001
+haproxy_stats_port: 7000
+haproxy_stats_user: admin
+haproxy_stats_password: "CHANGE_ME_HAPROXY_PASSWORD"
+
+# Keepalived
+keepalived_interface: ens18
+keepalived_vip: 192.168.3.100
+keepalived_vip_cidr: 24
+keepalived_router_id: 51
+# ВНИМАНИЕ: auth_pass в VRRP PASS обрезается до 8 символов
+keepalived_password: "CHANGE_ME_KEEPALIVED_PASSWORD"

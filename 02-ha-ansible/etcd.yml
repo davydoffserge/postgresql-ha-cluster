@@ -1,0 +1,6 @@
+---
+- name: Развернуть etcd
+  hosts: pg_cluster
+  become: true
+  roles:
+    - etcd

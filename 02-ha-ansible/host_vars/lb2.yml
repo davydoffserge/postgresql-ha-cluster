@@ -1,0 +1,3 @@
+---
+keepalived_priority: 140
+keepalived_state: BACKUP

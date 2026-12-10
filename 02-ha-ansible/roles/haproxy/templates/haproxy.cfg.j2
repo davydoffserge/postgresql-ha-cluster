@@ -1,0 +1,46 @@
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    daemon
+    maxconn 2000
+    user haproxy
+    group haproxy
+
+defaults
+    log global
+    mode tcp
+    option tcplog
+    timeout connect 5s
+    timeout client 30s
+    timeout server 30s
+
+frontend postgres_write
+    bind *:{{ haproxy_frontend_port }}
+    default_backend postgres_primary
+
+frontend postgres_read
+    bind *:{{ pg_replica_port }}
+    default_backend postgres_replicas
+
+backend postgres_primary
+    option httpchk
+    http-check expect status 200
+    default-server inter 2s fall 3 rise 2
+{% for node in cluster_nodes %}
+    server {{ node.name }} {{ node.ip }}:{{ pg_port }} check port {{ patroni_restapi_port }}
+{% endfor %}
+
+backend postgres_replicas
+    option httpchk GET /replica
+    http-check expect status 200
+    default-server inter 2s fall 3 rise 2
+{% for node in cluster_nodes %}
+    server {{ node.name }} {{ node.ip }}:{{ pg_port }} check port {{ patroni_restapi_port }}
+{% endfor %}
+
+listen stats
+    mode http
+    bind *:{{ haproxy_stats_port }}
+    stats enable
+    stats uri /stats
+    stats auth {{ haproxy_stats_user }}:{{ haproxy_stats_password }}

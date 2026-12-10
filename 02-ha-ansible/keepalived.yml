@@ -1,0 +1,6 @@
+---
+- name: Развернуть Keepalived
+  hosts: lb_cluster
+  become: true
+  roles:
+    - keepalived

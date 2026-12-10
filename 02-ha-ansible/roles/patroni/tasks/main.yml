@@ -1,0 +1,23 @@
+---
+- name: Установить Patroni
+  ansible.builtin.apt:
+    name:
+      - patroni
+      - python3-psycopg2
+    state: present
+    update_cache: true
+
+- name: Развернуть конфигурацию Patroni
+  ansible.builtin.template:
+    src: patroni.yml.j2
+    dest: /etc/patroni/config.yml
+    owner: postgres
+    group: postgres
+    mode: "0640"
+  notify: Restart Patroni
+
+- name: Включить и запустить Patroni
+  ansible.builtin.systemd:
+    name: patroni
+    state: started
+    enabled: true

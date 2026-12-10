@@ -1,0 +1,29 @@
+---
+- name: Установить Keepalived
+  ansible.builtin.apt:
+    name: keepalived
+    state: present
+    update_cache: true
+
+- name: Разрешить bind на VIP без назначения адреса интерфейсу
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: "1"
+    sysctl_set: true
+    state: present
+    reload: true
+
+- name: Развернуть конфигурацию Keepalived
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Keepalived
+
+- name: Включить и запустить Keepalived
+  ansible.builtin.systemd:
+    name: keepalived
+    state: started
+    enabled: true
