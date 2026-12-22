@@ -1,0 +1,31 @@
+---
+- name: Установить etcd
+  ansible.builtin.apt:
+    name:
+      - etcd-server
+      - etcd-client
+    state: present
+    update_cache: true
+
+- name: Создать каталог данных etcd
+  ansible.builtin.file:
+    path: /var/lib/etcd
+    state: directory
+    owner: etcd
+    group: etcd
+    mode: "0700"
+
+- name: Развернуть конфигурацию etcd
+  ansible.builtin.template:
+    src: etcd.conf.j2
+    dest: /etc/default/etcd
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart etcd
+
+- name: Включить и запустить etcd
+  ansible.builtin.systemd:
+    name: etcd
+    state: started
+    enabled: true

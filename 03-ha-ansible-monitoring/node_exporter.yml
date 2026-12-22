@@ -1,0 +1,6 @@
+---
+- name: Развернуть Node Exporter
+  hosts: all
+  become: true
+  roles:
+    - node_exporter

@@ -1,0 +1,6 @@
+---
+- name: Развернуть Grafana
+  hosts: monitoring
+  become: true
+  roles:
+    - grafana

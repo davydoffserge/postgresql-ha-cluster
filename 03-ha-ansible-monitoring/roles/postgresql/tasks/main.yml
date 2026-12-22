@@ -1,0 +1,68 @@
+---
+- name: Установить зависимости
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Создать каталог для ключей репозиториев
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Скачать ключ репозитория PostgreSQL
+  ansible.builtin.get_url:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    dest: /etc/apt/keyrings/pgdg.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Добавить репозиторий PostgreSQL (bookworm-pgdg)
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main"
+    state: present
+    filename: pgdg
+
+- name: Установить PostgreSQL
+  ansible.builtin.apt:
+    name:
+      - "postgresql-{{ pg_version }}"
+      - "postgresql-client-{{ pg_version }}"
+      - "postgresql-contrib-{{ pg_version }}"
+    state: present
+    update_cache: true
+
+- name: Остановить стандартный кластер PostgreSQL
+  ansible.builtin.systemd:
+    name: "postgresql@{{ pg_version }}-main"
+    state: stopped
+    enabled: false
+  failed_when: false
+
+- name: Замаскировать метасервис postgresql
+  ansible.builtin.systemd:
+    name: postgresql
+    masked: true
+
+- name: Создать каталог данных Patroni
+  ansible.builtin.file:
+    path: "{{ pg_data_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0700"
+
+- name: Создать каталог конфигурации Patroni
+  ansible.builtin.file:
+    path: "{{ pg_config_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0750"

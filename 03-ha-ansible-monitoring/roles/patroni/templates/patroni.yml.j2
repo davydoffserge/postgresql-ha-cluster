@@ -1,0 +1,55 @@
+scope: {{ patroni_cluster_name }}
+namespace: {{ patroni_namespace }}
+name: {{ inventory_hostname }}
+
+restapi:
+  listen: 0.0.0.0:{{ patroni_restapi_port }}
+  connect_address: {{ ansible_host }}:{{ patroni_restapi_port }}
+
+etcd3:
+  hosts: "{% for node in cluster_nodes %}{{ node.ip }}:{{ etcd_client_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      use_pg_rewind: true
+      parameters:
+        max_connections: {{ pg_max_connections }}
+        shared_buffers: {{ pg_shared_buffers }}
+      pg_hba:
+        - host replication replicator {{ cluster_net }} md5
+        - host all all 0.0.0.0/0 md5
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+  users:
+    replicator:
+      password: "{{ pg_replication_password }}"
+      options:
+        - replication
+
+postgresql:
+  listen: 0.0.0.0:{{ pg_port }}
+  connect_address: {{ ansible_host }}:{{ pg_port }}
+  data_dir: {{ pg_data_dir }}
+  config_dir: {{ pg_config_dir }}
+  bin_dir: /usr/lib/postgresql/{{ pg_version }}/bin
+  authentication:
+    superuser:
+      username: postgres
+      password: "{{ pg_superuser_password }}"
+    replication:
+      username: replicator
+      password: "{{ pg_replication_password }}"
+  parameters:
+    unix_socket_directories: /var/run/postgresql
+
+tags:
+  nofailover: false
+  noloadbalance: false
+  clonefrom: false
+  nosync: false

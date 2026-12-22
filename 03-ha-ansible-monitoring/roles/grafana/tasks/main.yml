@@ -1,0 +1,13 @@
+---
+- name: Установить Grafana
+  ansible.builtin.apt:
+    name:
+      - grafana
+    state: present
+    update_cache: true
+
+- name: Включить и запустить Grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    state: started
+    enabled: true

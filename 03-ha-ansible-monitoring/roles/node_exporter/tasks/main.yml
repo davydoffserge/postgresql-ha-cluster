@@ -1,0 +1,13 @@
+---
+- name: Установить Node Exporter
+  ansible.builtin.apt:
+    name:
+      - prometheus-node-exporter
+    state: present
+    update_cache: true
+
+- name: Включить и запустить Node Exporter
+  ansible.builtin.systemd:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true

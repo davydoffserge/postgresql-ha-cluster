@@ -1,0 +1,6 @@
+---
+- name: Развернуть Prometheus
+  hosts: monitoring
+  become: true
+  roles:
+    - prometheus

@@ -1,0 +1,9 @@
+---
+- name: Базовая настройка
+  hosts:
+    - pg_cluster
+    - lb_cluster
+    - monitoring
+  become: true
+  roles:
+    - common

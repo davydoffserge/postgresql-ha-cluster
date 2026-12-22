@@ -1,0 +1,6 @@
+---
+- name: Развернуть HAProxy
+  hosts: lb_cluster
+  become: true
+  roles:
+    - haproxy
